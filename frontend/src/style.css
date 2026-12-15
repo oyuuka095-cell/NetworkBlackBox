@@ -1,0 +1,141 @@
+@import "tailwindcss";
+
+:root {
+  font-family: Inter, "Segoe UI", system-ui, sans-serif;
+  color-scheme: dark;
+  --bg: #0a1020; --rail: #0c1425; --surface: #111b2e; --raised: #162238;
+  --line: #233149; --text: #edf4ff; --muted: #a3b1c7; --cyan: #66e9df;
+  --green: #63dfb0; --amber: #ffc477; --red: #ff8498;
+  background: var(--bg); color: var(--text);
+}
+:root[data-theme=light] {
+  color-scheme: light;
+  --bg: #eef3f9; --rail: #fff; --surface: #fff; --raised: #e9f1f8;
+  --line: #cdd9e7; --text: #172741; --muted: #4d617d; --cyan: #006e74;
+  --green: #127052; --amber: #8a4d06; --red: #b02449;
+}
+* {box-sizing: border-box}
+body {margin: 0; min-width: 320px; font-size: 14px}
+button, a, input, select, textarea {font: inherit}
+button, a.button {display: inline-flex; gap: 7px; align-items: center; justify-content: center; min-height: 36px; padding: 7px 12px; border: 1px solid var(--line); border-radius: 7px; background: var(--raised); color: var(--text); cursor: pointer; text-decoration: none}
+button:hover, a.button:hover {border-color: var(--cyan)}
+button:disabled {cursor: default; opacity: .48}
+button.primary {background: #4adacc; border-color: #4adacc; color: #071a21; font-weight: 700}
+button.primary:hover {background: #80ece2}
+button.quiet, button.icon {background: transparent; border-color: transparent; color: var(--cyan); padding: 4px}
+button.icon {width: 36px; color: var(--muted)}
+button.quiet:hover, button.icon:hover {background: var(--raised); color: var(--text)}
+a {color: var(--cyan)}
+input, select, textarea {max-width: 100%; min-height: 37px; background: var(--bg); border: 1px solid var(--line); border-radius: 7px; padding: 7px 10px}
+textarea {min-height: 86px; resize: vertical}
+:focus-visible {outline: 2px solid var(--cyan); outline-offset: 2px}
+h1, h2, h3, p {margin: 0}
+h1 {font-size: clamp(1.6rem, 3vw, 2.25rem); font-weight: 730; letter-spacing: -.045em}
+h2 {font-size: 15px; font-weight: 700; letter-spacing: -.015em}
+h3 {font-size: 13px; font-weight: 700; margin: 14px 0 7px}
+p, small {color: var(--muted)}
+pre {margin: 0; overflow: auto; max-height: 440px; padding: 14px; background: var(--bg); color: var(--text); font-size: 12px; line-height: 1.6; tab-size: 2}
+.shell {display: grid; grid-template-columns: 236px minmax(0,1fr); min-height: 100vh}
+.sidebar {display: flex; flex-direction: column; position: sticky; top: 0; height: 100vh; background: var(--rail); border-right: 1px solid var(--line); padding: 17px 12px; z-index: 4}
+.brand {display: flex; align-items: center; gap: 9px; padding: 3px 5px 24px}
+.brand-icon {display: grid; place-items: center; width: 38px; height: 38px; border-radius: 10px; flex: 0 0 38px; background: color-mix(in srgb, var(--cyan) 14%, transparent); color: var(--cyan); border: 1px solid color-mix(in srgb, var(--cyan) 28%, transparent)}
+.brand-text strong {display: block; font-size: 11px; letter-spacing: .07em; white-space: nowrap}
+.brand-text small {display: block; font-size: 11px; margin-top: 2px}
+nav {display: grid; gap: 4px; overflow: auto}
+nav a {display: flex; align-items: center; gap: 11px; min-height: 38px; padding: 8px 9px; border-radius: 7px; text-decoration: none; color: var(--muted); font-size: 13px}
+nav svg {flex-shrink: 0}
+nav a:hover, nav .current {color: var(--cyan); background: color-mix(in srgb, var(--cyan) 10%, transparent)}
+nav .current {box-shadow: inset 2px 0 var(--cyan)}
+.sidebar-foot {margin-top: auto; padding-top: 14px}
+.shell.collapsed {grid-template-columns: 66px minmax(0,1fr)}
+.collapsed .brand-text, .collapsed nav span, .collapsed .sidebar-foot span {display: none}
+.collapsed .brand {padding-left: 1px}
+.topbar {display: flex; align-items: center; justify-content: space-between; min-height: 62px; padding: 0 25px; border-bottom: 1px solid var(--line); background: var(--rail)}
+.bar-title, .bar-title span, .bar-actions, .connection {display: flex; align-items: center; gap: 10px; color: var(--muted)}
+.bar-title svg {color: var(--cyan)}
+.bar-actions {gap: 5px}
+.connection {font-size: 12px; white-space: nowrap; margin-right: 7px}
+.connection i, .badge i, .legend i {width: 7px; height: 7px; border-radius: 50%; background: currentColor; display: inline-block}
+.connected {color: var(--green)}
+.connected i {animation: pulse 2.6s ease infinite}
+@keyframes pulse {50% {box-shadow: 0 0 0 5px transparent} 0% {box-shadow: 0 0 0 0 color-mix(in srgb, var(--green) 45%, transparent)}}
+.mobile-toggle {display: none !important}
+main {max-width: 1650px; margin: 0 auto; padding: 26px}
+.page-head {display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; margin-bottom: 22px}
+.page-head p {margin-top: 4px}
+.page-content {display: grid; gap: 16px; animation: fade .22s ease-out}
+@keyframes fade {from {opacity: 0; transform: translateY(3px)} to {opacity: 1; transform: translateY(0)}}
+.panel {min-width: 0; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); overflow: hidden}
+.panel-head {display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 55px; padding: 10px 15px; border-bottom: 1px solid var(--line)}
+.inset {padding: 16px}
+.inset p {margin: 5px 0 10px}
+.two, .wide-split, .metric-grid {display: grid; align-items: start; gap: 16px; grid-template-columns: repeat(2,minmax(0,1fr))}
+.wide-split {grid-template-columns: minmax(0, 1.9fr) minmax(0,1fr)}
+.metric-grid {grid-template-columns: repeat(4,minmax(0,1fr))}
+.metric {display: grid; grid-template-columns: 1fr auto; align-items: start; gap: 12px 6px; padding: 17px; min-height: 123px}
+.metric-label {color: var(--muted); font-size: 12px; font-weight: 550}
+.metric strong {display: block; font-size: clamp(1.1rem, 2.25vw, 1.8rem); line-height: 1.2; letter-spacing: -.045em; margin-top: 6px}
+.metric-icon {display: grid; place-items: center; width: 34px; height: 34px; border-radius: 8px; color: var(--cyan); background: color-mix(in srgb, var(--cyan) 12%, transparent)}
+.metric-icon svg {width: 17px}
+.metric small {grid-column: span 2; font-size: 11px}
+.table-scroll {overflow: auto}
+table {width: 100%; border-collapse: collapse; text-align: left; font-size: 13px}
+th, td {padding: 10px 13px; border-bottom: 1px solid var(--line); white-space: nowrap}
+th {font-size: 11px; color: var(--muted); font-weight: 650; background: color-mix(in srgb, var(--raised) 55%, transparent)}
+tr:last-child td {border-bottom: 0}
+td details pre {max-width: min(440px,70vw)}
+summary {cursor: pointer; color: var(--cyan)}
+.badge {display: inline-flex; align-items: center; gap: 6px; border-radius: 20px; padding: 4px 8px; font-size: 11px; line-height: 1; background: color-mix(in srgb, currentColor 10%, transparent); color: var(--muted)}
+.badge.reachable,.badge.succeeded,.badge.resolved,.badge.up {color: var(--green)}
+.badge.critical,.badge.high,.badge.unreachable,.badge.failed,.badge.down,.badge.administratively-down {color: var(--red)}
+.badge.medium,.badge.queued,.badge.running,.badge.verifying,.badge.interrupted {color: var(--amber)}
+.badge.open,.badge.acknowledged {color: var(--cyan)}
+.empty {min-height: 100px; display: grid; place-items: center; text-align: center; color: var(--muted); padding: 20px}
+.chart {height: 235px; padding: 12px}
+.toolbar {display: flex; align-items: center; flex-wrap: wrap; gap: 10px}
+.toolbar label {color: var(--muted)}
+.field {display: grid; gap: 6px; margin: 12px 0}
+.notice {display: flex; justify-content: space-between; align-items: center; gap: 8px; color: var(--green); margin-bottom: 16px; padding: 4px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface)}
+.notice.error, .removed {color: var(--red)}
+.added {color: var(--green)}
+.diff span {display: block; line-height: 1.25}
+.hash {max-width: 160px; display: inline-block; overflow: hidden; text-overflow: ellipsis; vertical-align: bottom}
+.approval {border: 1px solid var(--amber); padding: 13px; margin: 10px 0; border-radius: 8px}
+.approval button {margin-right: 6px}
+.onset {margin: 14px 0}
+.topology {height: clamp(420px, 66vh, 760px)}
+.topo-node {display: flex; align-items: center; gap: 8px; min-width: 144px; max-width: 220px; padding: 9px; border: 1px solid; border-radius: 8px; background: var(--surface); color: var(--text)}
+.topo-node svg {color: var(--cyan); flex-shrink: 0}
+.topo-node small {display: block; font-size: 10px}
+.react-flow__controls-button {background: var(--raised) !important; border-color: var(--line) !important; color: var(--text) !important}
+.legend {display: flex; gap: 13px; flex-wrap: wrap; color: var(--muted); font-size: 12px}
+.legend i {margin-right: 5px}
+.drawer {position: fixed; right: 16px; top: 66px; z-index: 5; width: min(350px, calc(100vw - 32px)); max-height: 76vh; overflow: auto; box-shadow: 0 12px 35px #0005}
+.notification {display: grid; gap: 3px; padding: 11px 15px; border-bottom: 1px solid var(--line)}
+.overlay {position: fixed; inset: 0; z-index: 10; display: grid; place-items: center; padding: 20px; background: #050a15a8}
+.modal {width: min(840px,100%); max-height: 90vh; overflow: auto}
+.splash {min-height: 100vh; display: grid; place-content: center; padding: 25px}
+.login {max-width: 440px; padding: 25px}
+.login h1 {margin: 12px 0 4px}
+.login .primary {width: 100%}
+.skeleton {height: 14px; width: 230px; border-radius: 8px; background: var(--raised); animation: fade .8s alternate infinite}
+@media (max-width: 1080px) {.metric-grid {grid-template-columns: repeat(2,minmax(0,1fr))}.wide-split {grid-template-columns: minmax(0,1fr)}}
+@media (max-width: 760px) {
+  .shell, .shell.collapsed {grid-template-columns: minmax(0,1fr)}
+  .sidebar {position: fixed; inset: 62px auto 0 0; width: 236px; height: auto; box-shadow: 13px 0 30px #0005}
+  .shell:not(.collapsed) .sidebar {display: none}
+  .collapsed .brand-text, .collapsed nav span, .collapsed .sidebar-foot span {display: initial}
+  .mobile-toggle {display: inline-flex !important}
+  main, .topbar {padding-left: 12px; padding-right: 12px}
+  .two {grid-template-columns: minmax(0,1fr)}
+}
+@media (prefers-reduced-motion: reduce) {* {animation: none !important}}
+@media print {
+  :root {color-scheme: light; --bg: #fff; --surface: #fff; --raised: #fff; --text: #111; --muted: #333; --line: #bbb}
+  .shell, .shell.collapsed {display: block}
+  .sidebar,.topbar,.notice,button,.page-head p {display: none !important}
+  main {padding: 0}
+  pre {white-space: pre-wrap; max-height: none}
+  .panel {break-inside: avoid}
+  body:has(.incident-report) .page-content > .panel:not(:has(.incident-report)) {display: none}
+}

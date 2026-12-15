@@ -1,0 +1,39 @@
+---
+- name: Restore an approved endpoint port
+  hosts: switches
+  gather_facts: false
+  serial: 1
+  tasks:
+    - name: Enforce endpoint port allowlist
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all | length == 1
+          - inventory_hostname in ['SW1', 'SW2', 'SW3']
+          - port in ['Ethernet0/1', 'Ethernet0/2']
+          - action in ['enable', 'vlan']
+          - "vlan | int == {'SW1': 10, 'SW2': 20, 'SW3': 30}[inventory_hostname]"
+    - name: Recheck approved port configuration
+      cisco.ios.ios_command:
+        commands:
+          - "show running-config interface {{ port }}"
+      register: before
+    - name: Reject configuration changes since preflight
+      ansible.builtin.assert:
+        that:
+          - (before.stdout_lines[0] | select('match', '^ ') | map('trim') | list) == approved_lines
+          - "'switchport mode access' in approved_lines"
+          - "'switchport voice vlan' not in (approved_lines | join(' '))"
+    - name: Enable the approved endpoint port
+      cisco.ios.ios_config:
+        parents: "interface {{ port }}"
+        lines: no shutdown
+        match: none
+        save_when: never
+      when: action == 'enable' and 'shutdown' in approved_lines
+    - name: Restore the approved endpoint access VLAN
+      cisco.ios.ios_config:
+        parents: "interface {{ port }}"
+        lines: "switchport access vlan {{ vlan }}"
+        match: line
+        save_when: never
+      when: action == 'vlan'

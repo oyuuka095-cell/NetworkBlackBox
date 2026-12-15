@@ -1,0 +1,12 @@
+---
+- name: Observe access ports for endpoint monitoring
+  hosts: switches
+  gather_facts: false
+  tasks:
+    - name: Read endpoint interfaces and access VLANs
+      cisco.ios.ios_command:
+        commands:
+          - show interfaces Ethernet0/1
+          - show interfaces Ethernet0/2
+          - show interfaces Ethernet0/1 switchport
+          - show interfaces Ethernet0/2 switchport

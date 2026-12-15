@@ -1,0 +1,23 @@
+---
+- name: Observe the network
+  hosts: network
+  gather_facts: false
+  tasks:
+    - name: Collect IOS facts
+      cisco.ios.ios_facts:
+        gather_subset: min
+    - name: Collect running configuration and interfaces
+      cisco.ios.ios_command:
+        commands:
+          - show running-config
+          - show interfaces
+    - name: Collect switch VLAN state
+      cisco.ios.ios_command:
+        commands:
+          - show vlan brief
+      when: inventory_hostname in groups['switches']
+    - name: Collect router HSRP state
+      cisco.ios.ios_command:
+        commands:
+          - show standby brief
+      when: inventory_hostname in groups['routers']
