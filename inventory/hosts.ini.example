@@ -1,0 +1,17 @@
+[routers]
+R1 ansible_host=REPLACE_WITH_R1_IP
+R2 ansible_host=REPLACE_WITH_R2_IP
+
+[switches]
+SW1 ansible_host=REPLACE_WITH_SW1_IP
+SW2 ansible_host=REPLACE_WITH_SW2_IP
+SW3 ansible_host=REPLACE_WITH_SW3_IP
+
+[network:children]
+routers
+switches
+
+[network:vars]
+ansible_connection=ansible.netcommon.network_cli
+ansible_network_os=cisco.ios.ios
+ansible_user=REPLACE_WITH_USERNAME

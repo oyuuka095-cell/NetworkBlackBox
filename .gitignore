@@ -1,0 +1,38 @@
+.venv/
+.runtime/
+frontend/node_modules/
+frontend/dist/
+__pycache__/
+*.pyc
+collections/ansible_collections/
+inventory/hosts.ini
+backups/
+baseline/
+logs/
+
+# Local tools and credentials
+.aws/
+.agents/
+.codex/
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.retry
+
+# Local runtime data
+*.sqlite3
+*.db
+snapshots/
+incidents/
+.DS_Store
+
+# Licensed network device images
+*.qcow2
+*.vmdk
+*.bin
+*.iso
+*.iou
+*.iourc
+/gns3/NETBLACKBOX.gns3project
