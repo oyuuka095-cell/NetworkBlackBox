@@ -16,7 +16,7 @@
 
 [![OPEN DASHBOARD](https://img.shields.io/badge/%E2%96%B6_%D0%9E%D0%9D%D0%9B%D0%90%D0%99%D0%9D_DASHBOARD-%D0%9D%D0%AD%D0%AD%D0%A5-0A958B?style=for-the-badge&logo=github&logoColor=white)](https://oyuuka095-cell.github.io/NetworkBlackBox/)
 
-[**Dashboard нээх**](https://oyuuka095-cell.github.io/NetworkBlackBox/) · [**GNS3 зураглал**](docs/topology/IP_ADDRESSING.md) · [**Interactive Topology**](https://oyuuka095-cell.github.io/NetworkBlackBox/#live-network-topology) · [**Туршилтын нотолгоо**](EVIDENCE_INDEX.md) · [**Суулгах заавар**](docs/INSTALLATION.md)
+[**Dashboard нээх**](https://oyuuka095-cell.github.io/NetworkBlackBox/) · [**GNS3 project татах**](https://raw.githubusercontent.com/oyuuka095-cell/NetworkBlackBox/main/gns3/NETBLACKBOX.gns3project) · [**GNS3 зураглал**](docs/topology/IP_ADDRESSING.md) · [**Interactive Topology**](https://oyuuka095-cell.github.io/NetworkBlackBox/#live-network-topology) · [**Туршилтын нотолгоо**](EVIDENCE_INDEX.md) · [**Суулгах заавар**](docs/INSTALLATION.md)
 
 **Ansible + Problem + Solution + Test = Startup**
 
@@ -123,7 +123,7 @@ flowchart TD
 | Төхөөрөмж | IP хаяг / сүлжээ | Монгол тайлбар |
 | :--- | :--- | :--- |
 | **Ubuntu** | `192.168.99.100` | Ansible controller — төхөөрөмжүүд рүү SSH холболтоор нэвтэрч мэдээлэл, тохиргоо цуглуулна. |
-| **MGMT-SW** | Удирдлагын сегмент | Ubuntu, R1, R2-ийг холбох удирдлагагүй switch; 5 удирдах төхөөрөмжийн тоонд орохгүй. |
+| **MGMT-SW** | Удирдлагын сегмент | Ubuntu, R1, R2-ийг холбох L2 switch (VLAN 99, 192.168.99.10); 5 төхөөрөмжийн Ansible inventory-д орохгүй. |
 | **R1** | `192.168.99.1` | Router — VLAN-уудын хооронд packet чиглүүлж, R2-той HSRP-ээр нөөц gateway бүрдүүлнэ. |
 | **R2** | `192.168.99.2` | Router — R1-тэй хамт gateway-ийн өндөр хүртээмжийг хангах зориулалттай. |
 | **SW1** | `192.168.10.254` | Санхүүгийн хэлтсийн VLAN 10 болон PC1, PC2 холболт. |
@@ -177,7 +177,13 @@ flowchart TD
 [**📂 Дэлгэрэнгүй IP хаяглалт ба портын хүснэгт**](docs/topology/IP_ADDRESSING.md) · [**📂 GNS3 лабораторийн материал**](gns3/) · [**🔗 Interactive Topology нээх**](https://oyuuka095-cell.github.io/NetworkBlackBox/#live-network-topology)
 
 > [!NOTE]
-> Repository-д бодит GNS3 screenshot болон тайлбар схем байна. Өөр компьютерт шууд import хийх GNS3 project файл хараахан ороогүй; эх төслөө export хийсний дараа лицензтэй image, нууц тохиргоо агуулаагүй хувилбарыг нэмнэ.
+### ⬇️ Бодит GNS3 project татах
+
+[![GNS3 portable project татах](https://img.shields.io/badge/ТАТАХ-GNS3%20PORTABLE-2D9B70?style=for-the-badge)](https://raw.githubusercontent.com/oyuuka095-cell/NetworkBlackBox/main/gns3/NETBLACKBOX.gns3project)
+
+[**NETBLACKBOX.gns3project**](gns3/NETBLACKBOX.gns3project) · [**Монгол хэл дээрх импортлох, холбох, Ansible ажиллуулах заавар**](gns3/README.md)
+
+13 зангилаа, 15 холбоос, Cisco startup config, VPCS IP тохиргоо бүхий portable project. GNS3 дээр File → Import portable project гэж нээнэ. Cisco image болон IOU зөвшөөрөл, Ubuntu VM, өөрийн SSH нууц үг/түлхүүрийг хэрэглэгч тусад нь бэлтгэнэ. Архивын бүтэц ба CRC шалгагдсан; өөр орчинд boot/ping тестийг шинээр хийх шаардлагатай.
 
 ## 5. 🖥️ Dashboard — Системийг өөрөө туршиж үзээрэй
 
@@ -302,7 +308,7 @@ GitHub Pages дээрх жишээ өгөгдөлтэй read-only хувилба
 
 ### Б. Бодит лабораторид турших — GNS3 + Ubuntu + Ansible
 
-Эх кодыг татаж авна:
+Эхлээд [NETBLACKBOX.gns3project](https://raw.githubusercontent.com/oyuuka095-cell/NetworkBlackBox/main/gns3/NETBLACKBOX.gns3project)-ийг татаж, [GNS3 импортлох заавар](gns3/README.md)-аар лабораторийг бэлтгэнэ. Дараа нь Ubuntu дээр эх кодыг татаж авна:
 
 ```bash
 git clone https://github.com/oyuuka095-cell/NetworkBlackBox.git

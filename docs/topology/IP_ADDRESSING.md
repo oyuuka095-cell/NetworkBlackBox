@@ -28,7 +28,7 @@
 | SW1 | `192.168.10.254` | Finance / VLAN 10 |
 | SW2 | `192.168.20.254` | IT / VLAN 20 |
 | SW3 | `192.168.30.254` | HR / VLAN 30 |
-| MGMT-SW | IP удирдлагагүй | Ubuntu, R1, R2 хоорондын Layer 2 холболт |
+| MGMT-SW | `192.168.99.10` | VLAN 99; Ubuntu, R1, R2 хоорондын Layer 2 холболт; Ansible inventory-д ороогүй |
 
 ## PC-ийн хаяглалт
 
@@ -40,6 +40,8 @@
 | PC4 | SW2 | 20 IT | `192.168.20.12/24` | `192.168.20.1` |
 | PC5 | SW3 | 30 HR | `192.168.30.11/24` | `192.168.30.1` |
 | PC6 | SW3 | 30 HR | `192.168.30.12/24` | `192.168.30.1` |
+
+> UBUNTU нь GNS3 Cloud-ээр холбогдох тусдаа VM юм. [Portable project татах ба өөр компьютерт холбох заавар](../../gns3/README.md).
 
 ## Кабелийн mapping
 
@@ -75,7 +77,7 @@
 - [Endpoint inventory](../../inventory/endpoints.json)
 - [Ansible inventory жишээ](../../inventory/hosts.ini.example)
 - [Ansible playbook](../../playbooks/)
-- [GNS3 материал ба export заавар](../../gns3/)
+- [GNS3 project татах ба импортлох заавар](../../gns3/)
 - [Эцсийн холболтын raw log](../../reports/EXP11/final_connectivity.log)
 
 Өөр лабораторид ашиглахдаа тухайн орчны төхөөрөмжийн IP, интерфейс, VLAN болон inventory-г дахин тохируулна. Төхөөрөмжийн лицензтэй image болон нууц үгийг repository-д оруулахгүй.
