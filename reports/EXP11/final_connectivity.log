@@ -1,0 +1,50 @@
+===== 192.168.99.1 =====
+PING 192.168.99.1 (192.168.99.1) 56(84) bytes of data.
+64 bytes from 192.168.99.1: icmp_seq=1 ttl=255 time=18.6 ms
+64 bytes from 192.168.99.1: icmp_seq=2 ttl=255 time=15.5 ms
+64 bytes from 192.168.99.1: icmp_seq=3 ttl=255 time=15.1 ms
+64 bytes from 192.168.99.1: icmp_seq=4 ttl=255 time=16.4 ms
+64 bytes from 192.168.99.1: icmp_seq=5 ttl=255 time=14.7 ms
+
+--- 192.168.99.1 ping statistics ---
+5 packets transmitted, 5 received, 0% packet loss, time 4010ms
+rtt min/avg/max/mdev = 14.666/16.046/18.587/1.395 ms
+===== 192.168.99.2 =====
+PING 192.168.99.2 (192.168.99.2) 56(84) bytes of data.
+64 bytes from 192.168.99.2: icmp_seq=1 ttl=255 time=13.7 ms
+64 bytes from 192.168.99.2: icmp_seq=2 ttl=255 time=12.6 ms
+64 bytes from 192.168.99.2: icmp_seq=3 ttl=255 time=11.5 ms
+64 bytes from 192.168.99.2: icmp_seq=4 ttl=255 time=11.9 ms
+64 bytes from 192.168.99.2: icmp_seq=5 ttl=255 time=14.8 ms
+
+--- 192.168.99.2 ping statistics ---
+5 packets transmitted, 5 received, 0% packet loss, time 4008ms
+rtt min/avg/max/mdev = 11.524/12.908/14.792/1.197 ms
+===== 192.168.10.254 =====
+PING 192.168.10.254 (192.168.10.254) 56(84) bytes of data.
+64 bytes from 192.168.10.254: icmp_seq=1 ttl=254 time=27.8 ms
+64 bytes from 192.168.10.254: icmp_seq=2 ttl=254 time=26.8 ms
+64 bytes from 192.168.10.254: icmp_seq=3 ttl=254 time=30.8 ms
+64 bytes from 192.168.10.254: icmp_seq=4 ttl=254 time=29.3 ms
+64 bytes from 192.168.10.254: icmp_seq=5 ttl=254 time=30.1 ms
+
+--- 192.168.10.254 ping statistics ---
+5 packets transmitted, 5 received, 0% packet loss, time 4008ms
+rtt min/avg/max/mdev = 26.837/28.962/30.787/1.464 ms
+===== 192.168.20.254 =====
+PING 192.168.20.254 (192.168.20.254) 56(84) bytes of data.
+64 bytes from 192.168.20.254: icmp_seq=1 ttl=254 time=28.6 ms
+64 bytes from 192.168.20.254: icmp_seq=2 ttl=254 time=28.6 ms
+64 bytes from 192.168.20.254: icmp_seq=3 ttl=254 time=28.2 ms
+64 bytes from 192.168.20.254: icmp_seq=4 ttl=254 time=29.6 ms
+64 bytes from 192.168.20.254: icmp_seq=5 ttl=254 time=31.5 ms
+
+--- 192.168.20.254 ping statistics ---
+5 packets transmitted, 5 received, 0% packet loss, time 4009ms
+rtt min/avg/max/mdev = 28.165/29.292/31.531/1.207 ms
+===== 192.168.30.254 =====
+PING 192.168.30.254 (192.168.30.254) 56(84) bytes of data.
+64 bytes from 192.168.30.254: icmp_seq=1 ttl=254 time=27.7 ms
+64 bytes from 192.168.30.254: icmp_seq=2 ttl=254 time=28.7 ms
+64 bytes from 192.168.30.254: icmp_seq=3 ttl=254 time=29.8 ms
+64 bytes from 192.168.30.254: icmp_seq=4 ttl=254 time=28.1 ms

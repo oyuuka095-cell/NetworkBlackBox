@@ -1,0 +1,24 @@
+
+PLAY [NETWORK BLACK BOX - Configuration Backup] ********************************
+
+TASK [Collect running configuration] *******************************************
+ok: [SW3]
+ok: [SW2]
+ok: [SW1]
+ok: [R1]
+ok: [R2]
+
+TASK [Save configuration to Black Box] *****************************************
+ok: [R2 -> localhost]
+ok: [SW2 -> localhost]
+ok: [R1 -> localhost]
+changed: [SW3 -> localhost]
+ok: [SW1 -> localhost]
+
+PLAY RECAP *********************************************************************
+R1                         : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+R2                         : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+SW1                        : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+SW2                        : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+SW3                        : ok=2    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
