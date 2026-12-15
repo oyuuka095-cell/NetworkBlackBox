@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { CircleCheck, CircleX, Clock3, GitBranch, LoaderCircle, Terminal } from 'lucide-react';
+import { isDemoMode } from './demo';
 import { date, label, type Job, type JobProgress, type JobTask } from './types';
 
 function taskList(job: Job): JobProgress[] {
@@ -41,7 +42,7 @@ export function JobPipeline({job}: {job: Job}) {
     </div>
     <div className="pipeline-console">
       <header><Terminal size={16}/><strong>Ansible output</strong>
-        <span>{['queued', 'running'].includes(job.status) ? 'Live' : 'Recorded'}</span></header>
+        <span>{isDemoMode ? 'Synthetic demo' : ['queued', 'running'].includes(job.status) ? 'Live' : 'Recorded'}</span></header>
       <div className="terminal-buffer" ref={terminal} tabIndex={0} aria-label="Ansible task output">
         {journal.length === 0 && <p>{job.status === 'running' ? 'Waiting for the first Ansible task…' : 'No task output recorded.'}</p>}
         {journal.map(({time, phase, detail}, index) => <div className="terminal-row" key={index}>

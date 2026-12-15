@@ -8,6 +8,7 @@ import { Topology } from './topology';
 import { BrandMark, NetworkArtwork } from './identity';
 import { JobPipeline } from './pipeline';
 import { api, post, date, label, show, type Backup, type Device, type Endpoint, type Event, type Incident, type Job, type State } from './types';
+import { isDemoMode, demoNotice, demoLocked, backupDownload, incidentDownload } from './demo';
 import './style.css';
 import './premium.css';
 
@@ -194,7 +195,7 @@ function Analytics() {
   const succeeded = data.automation.find(row => row.status === 'succeeded')?.count ?? 0;
   const failed = data.automation.find(row => row.status === 'failed')?.count ?? 0;
   return <>
-    <div className="toolbar"><a className="button" href="/api/reports/incidents.csv"><ArrowDownToLine size={16}/> Incident CSV</a>
+    <div className="toolbar"><a className="button" {...incidentDownload()}><ArrowDownToLine size={16}/> Incident CSV</a>
       <button onClick={() => window.print()}>Print report</button></div>
     <div className="metric-grid">
       <Metric title="Verified MTTR" value={data.mttr_seconds === null ? 'Unknown' : data.mttr_seconds.toFixed(1) + ' s'} icon={<Clock/>} hint={`${data.verified_incidents} independently verified incidents`}/>
@@ -305,7 +306,7 @@ function IncidentDetail({incident, mnEnabled, act}: {incident: Incident; mnEnabl
     <p>{incident.evidence.action === 'enable' ? 'Restore the approved enabled state on this endpoint port.' :
       incident.evidence.action === 'vlan' ? 'Restore the approved access VLAN on this endpoint port.' :
       'Review the associated collection, interface, and timeline evidence before making changes.'}</p>
-    {incident.status !== 'resolved' && <><label className="field">Operator notes<textarea value={note} onChange={e => setNote(e.target.value)}
+    {!isDemoMode && incident.status !== 'resolved' && <><label className="field">Operator notes<textarea value={note} onChange={e => setNote(e.target.value)}
       placeholder={incident.status === 'verifying' ? 'Record the endpoint, ping target, and observed outcome' : 'Record supporting observations'}/></label>
       <div className="toolbar">
         {incident.status === 'open' && <button onClick={() => act(incident, 'acknowledge', note)}>Acknowledge</button>}
@@ -319,12 +320,13 @@ function IncidentDetail({incident, mnEnabled, act}: {incident: Incident; mnEnabl
         <p>The job will capture a backup, recheck the approved port state, apply the scoped change, and verify IOS state.</p>
         <button className="primary" onClick={() => {setConfirm(false); act(incident, 'approve', note);}}>Approve and queue</button>
         <button onClick={() => setConfirm(false)}>Cancel</button></div>}</>}
-    <details className="onset"><summary>Record independently observed onset</summary>
+    {!isDemoMode && <details className="onset"><summary>Record independently observed onset</summary>
       <label className="field">Onset time <input type="datetime-local" value={onset} onChange={e => setOnset(e.target.value)}/></label>
       <label className="field">Supporting evidence <input value={onsetNote} onChange={e => setOnsetNote(e.target.value)}/></label>
       <button disabled={!onset || !onsetNote.trim()} onClick={() =>
         act(incident, 'record_onset', onsetNote, new Date(onset).toISOString())}>Save onset</button>
-    </details>
+    </details>}
+    {isDemoMode && <p className="demo-inline">{demoLocked}</p>}
     <button className="quiet" onClick={() => window.print()}>Print incident report</button>
   </div>;
 }
@@ -336,8 +338,8 @@ function IncidentList({incidents, select}: {incidents: Incident[]; select: (id: 
 function DeviceDetail({device, backups, incidents, run, drift}: {device: Device; backups: Backup[]; incidents: Incident[];
   run: (kind: string, id: string) => void; drift: () => void}) {
   return <div className="inset"><p>{device.role} · {device.ip} · {date(device.observed)}</p>
-    <div className="toolbar"><Badge value={device.state}/><button onClick={() => run('collect', device.device)}>Collect now</button>
-      <button onClick={() => run('backup', device.device)}>Create backup</button><button onClick={drift}>Compare configuration</button></div>
+    <div className="toolbar"><Badge value={device.state}/><button disabled={isDemoMode} title={isDemoMode ? demoLocked : undefined} onClick={() => run('collect', device.device)}>Collect now</button>
+      <button disabled={isDemoMode} title={isDemoMode ? demoLocked : undefined} onClick={() => run('backup', device.device)}>Create backup</button><button onClick={drift}>Compare configuration</button></div>
     <h3>IOS facts</h3>{Object.keys(device.data.facts ?? {}).length ? <pre>{show(device.data.facts)}</pre> : <p>Unknown</p>}
     <h3>Interfaces</h3><Table headers={['Interface', 'Link', 'Protocol']} rows={Object.entries(device.data.interfaces ?? {})
       .map(([name, s]) => [name, <Badge value={s.link}/>, <Badge value={s.protocol}/>])}/>
@@ -345,7 +347,7 @@ function DeviceDetail({device, backups, incidents, run, drift}: {device: Device;
     <h3>VLAN verification</h3><pre>{device.data.vlans || 'Not collected'}</pre>
     <h3>Recent incidents</h3><Table headers={['Incident', 'Type', 'Status']} rows={incidents.slice(0, 8).map(i => [i.id, label(i.kind), <Badge value={i.status}/>])}/>
     <h3>Configuration history</h3><Table headers={['Version', 'Captured', 'File']} rows={backups.slice(0, 10).map(b =>
-      [`#${b.id}`, date(b.created), <a href={`/api/backups/${b.id}`}>Download</a>])}/>
+      [`#${b.id}`, date(b.created), <a {...backupDownload(b.id)}>Download</a>])}/>
   </div>;
 }
 
@@ -432,7 +434,7 @@ function App() {
     return () => {disposed = true; window.clearInterval(timer);};
   }, [streamJob]);
   useEffect(() => {
-    if (!auth) return;
+    if (!auth || isDemoMode) return;
     let socket: WebSocket;
     let retry: number;
     let stopped = false;
@@ -453,6 +455,7 @@ function App() {
   }, [auth, refresh]);
   const navigate = (index: number) => {location.hash = slug(pages[index][0]);};
   const operate = async (path: string, options: RequestInit, success: string) => {
+    if (isDemoMode) {setNotice({message: demoLocked}); return;}
     try {await api(path, options); setNotice(success ? {message: success} : null); await refresh();}
     catch (e) {setNotice({message: (e as Error).message, error: true});}
   };
@@ -463,6 +466,7 @@ function App() {
     api<Job>('/jobs/' + id).then(setJob).catch(e => setNotice({message: e.message, error: true}));
   }, []);
   const run = async (kind: string, selected: string) => {
+    if (isDemoMode) {setNotice({message: demoLocked}); return;}
     try {
       const {jobs} = await api<{jobs: number[]}>('/jobs', post({kind, device: selected}));
       setNotice({message: page === 7 ? 'Collection queued.' : 'Job queued. Follow progress in Automation Center.'});
@@ -524,12 +528,12 @@ function App() {
     }
     case 5: body = <Drift devices={state.devices} backups={state.backups} device={device} set={setDevice}/>; break;
     case 6: body = <><div className="toolbar"><DevicePicker devices={state.devices} value={target} set={setTarget} all/>
-      <button className="primary" onClick={() => run('backup', target)}><Archive size={16}/> Capture backup</button></div>
+      <button className="primary" disabled={isDemoMode} title={isDemoMode ? demoLocked : undefined} onClick={() => run('backup', target)}><Archive size={16}/> Capture backup</button></div>
       <Panel title="Configuration versions"><Table headers={['Version', 'Device', 'Captured', 'Reason', 'SHA-256', 'File']}
         rows={state.backups.filter(b => target === 'all' || b.device === target).map(b => [`#${b.id}`, b.device, date(b.created),
-          label(b.reason), <code className="hash" title={b.sha256}>{b.sha256}</code>, <a href={`/api/backups/${b.id}`}>Download</a>])}/></Panel></>; break;
+          label(b.reason), <code className="hash" title={b.sha256}>{b.sha256}</code>, <a {...backupDownload(b.id)}>Download</a>])}/></Panel></>; break;
     case 7: body = <><div className="toolbar"><DevicePicker devices={state.devices} value={target} set={setTarget} all/>
-      <button className="primary" onClick={() => run('collect', target)}><Play size={16}/> Collect network state</button></div>
+      <button className="primary" disabled={isDemoMode} title={isDemoMode ? demoLocked : undefined} onClick={() => run('collect', target)}><Play size={16}/> Collect network state</button></div>
       {job && <Panel title={`Job #${job.id} · ${job.device} · ${label(job.kind)}`} action={<Badge value={job.status}/>}>
         <JobPipeline job={job}/></Panel>}
       <Panel title="Recent job history"><Jobs jobs={state.jobs} details={details}/></Panel></>; break;
@@ -537,14 +541,26 @@ function App() {
     case 10: body = <Analytics/>; break;
     default: body = <><Panel title="Background collection"><form className="inset toolbar" onSubmit={e => {
       e.preventDefault(); void operate('/settings', post({poll_seconds: Number(interval || state.poll_seconds)}), 'Polling settings saved.');
-    }}><label>Interval in seconds <input type="number" min="0" max="86400" value={interval || state.poll_seconds}
-      onChange={e => setInterval(e.target.value)}/></label><button className="primary">Save interval</button>
-      <small>Use 0 to disable or 300–86400 seconds to enable polling.</small></form></Panel>
+    }}><label>Interval in seconds <input disabled={isDemoMode} type="number" min="0" max="86400" value={interval || state.poll_seconds}
+      onChange={e => setInterval(e.target.value)}/></label><button className="primary" disabled={isDemoMode}>Save interval</button>
+      <small>{isDemoMode ? demoLocked : 'Use 0 to disable or 300–86400 seconds to enable polling.'}</small></form></Panel>
       <Panel title="Preferences"><div className="inset toolbar"><button onClick={themeToggle}>Theme · {label(theme)}</button>
         <button aria-pressed={animations} onClick={() => setAnimations(!animations)}>
           <Waves size={16}/> Animations · {motion ? 'On' : reducedMotion && animations ? 'System reduced motion' : 'Off'}</button>
         <button onClick={() => setMn(!mnEnabled)}>Explanations · {mnEnabled ? 'Монгол' : 'English'}</button>
-        <a className="button" href="/docs">API documentation</a></div></Panel></>;
+        {isDemoMode ? <a className="button" href="#demo-api" onClick={e => {e.preventDefault(); document.getElementById('demo-api')?.scrollIntoView({behavior: 'smooth'});}}>Demo API reference</a> : <a className="button" href="/docs">API documentation</a>}</div></Panel>
+      {isDemoMode && <Panel title="Offline API reference"><div id="demo-api" className="inset">
+        <p>The production backend is FastAPI. This static demo reads synthetic local fixtures instead of sending any API requests.</p>
+        <Table headers={['Endpoint', 'Demo behavior']} rows={[
+          ['GET /api/state', 'Sample network, incidents, jobs and backups'],
+          ['GET /api/jobs/:id', 'Illustrative Ansible task log'],
+          ['GET /api/drift/:device', 'Sample baseline and captured configuration'],
+          ['GET /api/timeline', 'Filterable sample event ledger'],
+          ['GET /api/analytics', 'Metrics computed from sample records'],
+          ['GET /api/backups/:id', 'Download demo configuration'],
+          ['GET /api/reports/incidents.csv', 'Download sample incident CSV'],
+          ['POST / DELETE · WebSocket', 'Disabled · no live backend connection'],
+        ]}/></div></Panel>}</>;
   }
   return <div className={`shell ${collapsed ? 'collapsed' : ''} ${presenting ? 'presenting' : ''}`}>
     <aside className="sidebar"><div className="brand"><div className="brand-icon"><BrandMark size={25}/></div>
@@ -556,20 +572,20 @@ function App() {
     </aside>
     <div className="workspace"><header className="topbar"><div className="bar-title"><button className="icon mobile-toggle" aria-label="Toggle menu" onClick={() => setCollapsed(!collapsed)}><Menu size={19}/></button>
       <span><Activity size={16}/> {presenting ? 'Presentation mode' : name}</span></div>
-      <div className="bar-actions"><span className={`connection ${live ? 'connected' : ''}`}><i/>{live ? 'Live updates' : 'Connecting'}</span>
+      <div className="bar-actions"><span className={`connection ${isDemoMode ? 'demo-connection' : live ? 'connected' : ''}`}><i/>{isDemoMode ? 'DEMO · READ ONLY' : live ? 'Live updates' : 'Connecting'}</span>
         <button className="presentation-button" aria-label={presenting ? 'Exit presentation' : 'Presentation'} aria-pressed={presenting} onClick={() => {
           if (!presenting) navigate(1);
           setPresenting(!presenting);
         }}><Presentation size={17}/><span>{presenting ? 'Exit presentation' : 'Presentation'}</span></button>
         <button className="icon" aria-label="Toggle theme" title="Toggle theme" onClick={themeToggle}>{theme === 'dark' ? <Sun size={18}/> : <Moon size={18}/>}</button>
         <button className="icon" aria-label="Notifications" title="Notifications" onClick={() => setNotifications(!notifications)}><Bell size={18}/></button>
-        <button className="icon" aria-label="Sign out" title="Sign out" onClick={async () => {await api('/session', {method: 'DELETE'}); setAuth(false); setState(null);}}><LogOut size={18}/></button>
+        {!isDemoMode && <button className="icon" aria-label="Sign out" title="Sign out" onClick={async () => {await api('/session', {method: 'DELETE'}); setAuth(false); setState(null);}}><LogOut size={18}/></button>}
       </div></header>
-      <main><div className={`page-head ${page === 0 ? 'hero' : ''}`}>
+      <main>{isDemoMode && <div className="demo-banner" role="note"><ShieldCheck size={16}/><span>{demoNotice}</span></div>}<div className={`page-head ${page === 0 ? 'hero' : ''}`}>
         {page === 0 && <NetworkArtwork/>}
         <div className="page-title"><h1>{page === 0 ? 'Network overview' : name}</h1>
           <p>{mnEnabled ? mn[page] : descriptions[page]}</p></div>
-        {page === 0 && <div className="hero-actions"><button className="primary" onClick={() => run('collect', 'all')}><RefreshCw size={16}/> Collect network state</button>
+        {page === 0 && <div className="hero-actions"><button className="primary" disabled={isDemoMode} title={isDemoMode ? demoLocked : undefined} onClick={() => run('collect', 'all')}><RefreshCw size={16}/> Collect network state</button>
           <small>{lastCollection ? `Last collection · ${date(lastCollection)}` : `Last attempt · ${date(lastAttempt)}`}</small></div>}</div>
         {notice && <div role={notice.error ? 'alert' : 'status'} className={`notice ${notice.error ? 'error' : ''}`}>{notice.message}
           <button className="icon" aria-label="Dismiss" onClick={() => setNotice(null)}><X size={16}/></button></div>}

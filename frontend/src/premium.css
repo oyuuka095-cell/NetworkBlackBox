@@ -278,3 +278,10 @@ tbody tr:hover {background: color-mix(in srgb, var(--cyan) 4%, transparent)}
   .network-artwork, .twin-controls, .overview-expand {display: none}
   .panel {box-shadow: none}
 }
+
+/* A persistent provenance label prevents static sample data from being mistaken for live monitoring. */
+.demo-connection { color: var(--amber); border-color: color-mix(in srgb, var(--amber) 55%, var(--line)); }
+.demo-banner { display: flex; gap: 8px; align-items: center; margin-bottom: 14px; padding: 9px 12px; border: 1px solid color-mix(in srgb, var(--amber) 32%, var(--line)); border-radius: 9px; color: var(--amber); background: color-mix(in srgb, var(--amber) 7%, var(--surface)); font-size: 12px; }
+.demo-banner svg { flex: 0 0 auto; }
+.demo-inline { color: var(--amber); margin: 8px 0; }
+@media print { .demo-banner { display: flex !important; color: #684000; background: white; } }

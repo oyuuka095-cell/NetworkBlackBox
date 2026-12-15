@@ -6,6 +6,7 @@ import {
 import { Activity, ChevronRight, Crosshair, Maximize, Minus, Plus, Radio, ShieldCheck, X } from 'lucide-react';
 import '@xyflow/react/dist/style.css';
 import { HardwareIcon, type Hardware } from './identity';
+import { isDemoMode } from './demo';
 import { date, label, type Device, type Endpoint, type Incident, type Interface } from './types';
 
 type Health = 'healthy' | 'failed' | 'warning' | 'unknown';
@@ -177,7 +178,7 @@ function DigitalTwin({devices, endpoints, incidents, select, openIncident, motio
   const evidenced = edges.length - edges.filter(edge => edge.data?.health === 'unknown').length;
   return <section ref={surface} className={`panel twin ${preview ? 'twin-preview' : ''} ${presenting ? 'twin-presenting' : ''}`}>
     <header className="twin-header">
-      <div><h2>Network digital twin</h2><small>GNS3 lab · {healthy} healthy / {evidenced} observed links</small></div>
+      <div><h2>Network digital twin</h2><small>{isDemoMode ? 'GNS3 layout · Synthetic sample' : 'GNS3 lab'} · {healthy} healthy / {evidenced} observed links</small></div>
       <div className="twin-controls">
         <button title="Fit to screen" aria-label="Fit to screen" onClick={() => void flow.fitView({padding: .10, duration: motion ? 240 : 0})}><Crosshair size={17}/></button>
         {!preview && <><button title="Zoom out" aria-label="Zoom out" onClick={() => void flow.zoomOut()}><Minus size={17}/></button>
@@ -220,7 +221,7 @@ function DigitalTwin({devices, endpoints, incidents, select, openIncident, motio
         <button className="quiet" onClick={() => openIncident(incident)}>Inspect incident <ChevronRight size={15}/></button>
       </aside>}
       {!preview && !incident && restoredLinks > 0 && <aside className="twin-alert twin-restored" role="status">
-        <div><ShieldCheck size={17}/><strong>{restoredLinks} restored {restoredLinks === 1 ? 'link' : 'links'} verified by IOS</strong></div>
+        <div><ShieldCheck size={17}/><strong>{restoredLinks} restored {restoredLinks === 1 ? 'link' : 'links'} {isDemoMode ? 'in sample scenario' : 'verified by IOS'}</strong></div>
       </aside>}
       {!preview && unmanaged && <aside className="twin-alert twin-info"><div><strong>{unmanaged}</strong>
         <button aria-label="Close node information" onClick={() => setUnmanaged('')}><X size={15}/></button></div>
@@ -234,7 +235,7 @@ function DigitalTwin({devices, endpoints, incidents, select, openIncident, motio
         <Activity size={14}/> Illustrative packets · traffic volume unmeasured
       </span>
       {!preview && <span title="Router-to-switch cabling is based on the lab layout and awaits independent verification.">
-        Latest observation {date(devices.map(d => d.observed).filter(Boolean).sort().at(-1) ?? null)}
+        {isDemoMode ? 'Sample timestamp' : 'Latest observation'} {date(devices.map(d => d.observed).filter(Boolean).sort().at(-1) ?? null)}
       </span>}
     </footer>
   </section>;
