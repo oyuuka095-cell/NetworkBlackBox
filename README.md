@@ -18,6 +18,10 @@
 
 [**Dashboard нээх**](https://oyuuka095-cell.github.io/NetworkBlackBox/) · [**GNS3 project татах**](https://raw.githubusercontent.com/oyuuka095-cell/NetworkBlackBox/main/gns3/NETBLACKBOX.gns3project) · [**GNS3 зураглал**](docs/topology/IP_ADDRESSING.md) · [**Interactive Topology**](https://oyuuka095-cell.github.io/NetworkBlackBox/#live-network-topology) · [**Туршилтын нотолгоо**](EVIDENCE_INDEX.md) · [**Суулгах заавар**](docs/INSTALLATION.md)
 
+[![PPT татах](https://img.shields.io/badge/PPTX-%D0%A2%D0%B0%D1%82%D0%B0%D1%85-D24726?style=for-the-badge&logo=microsoftpowerpoint&logoColor=white)](https://raw.githubusercontent.com/oyuuka095-cell/NetworkBlackBox/main/presentation/NETBLACKBOX-Real-Laboratory-Evidence.pptx)
+
+[**Танилцуулга (24 слайд)**](presentation/NETBLACKBOX-Real-Laboratory-Evidence.pptx)
+
 **Ansible + Problem + Solution + Test = Startup**
 
 </div>
@@ -339,7 +343,7 @@ NETBLACKBOX нь **лабораторийн прототип** бөгөөд бо
 
 **Доголдлыг илрүүл. Нотолгоог хадгал. Шалтгааныг ойлго. Хяналттай сэргээ.**
 
-[**Онлайн Dashboard**](https://oyuuka095-cell.github.io/NetworkBlackBox/) · [**Туршилтын нотолгоо**](EVIDENCE_INDEX.md) · [**Танилцуулгын материал**](presentation/)
+[**Онлайн Dashboard**](https://oyuuka095-cell.github.io/NetworkBlackBox/) · [**Туршилтын нотолгоо**](EVIDENCE_INDEX.md) · [**Танилцуулгын PPT татах**](https://raw.githubusercontent.com/oyuuka095-cell/NetworkBlackBox/main/presentation/NETBLACKBOX-Real-Laboratory-Evidence.pptx)
 
 *Скрипт хэл ба технологи · Лабораторийн төслийн ажил*
 
